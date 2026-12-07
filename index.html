@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>GradTrack — College App &amp; Deadline Command Center</title>
+  <meta name="description" content="Track target/reach/safety colleges, EA/ED/RD deadlines, supplemental essays, teacher recs, FAFSA/CSS checklists, and export a College Master Sheet PDF." />
+  <meta name="theme-color" content="#1e1b4b" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="GradTrack" />
+  <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+  <link rel="manifest" href="manifest.json" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+  <style>
+    :root { --safe-bottom: env(safe-area-inset-bottom, 0px); }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background-color: #f4f4f8;
+      color: #0f172a;
+      -webkit-tap-highlight-color: transparent;
+      padding-bottom: calc(84px + var(--safe-bottom));
+    }
+    @media (min-width: 768px) { body { padding-bottom: 24px; } }
+    @media (max-width: 640px) { input, select, textarea { font-size: 16px !important; } }
+    .mobile-bottom-bar { padding-bottom: calc(10px + var(--safe-bottom)); }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Top Header -->
+  <header class="bg-[#1e1b4b] text-white sticky top-0 z-30 shadow-md border-b border-indigo-950">
+    <div class="max-w-6xl mx-auto px-3 sm:px-6 py-2.5 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <img id="app-logo" src="data:image/jpeg;base64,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" alt="GradTrack Logo" class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl object-cover ring-2 ring-amber-400/80 shrink-0" />
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <h1 class="font-bold text-base sm:text-lg tracking-tight truncate">GradTrack</h1>
+            <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-400/20 text-amber-200 border border-amber-400/40">College App Command Center</span>
+          </div>
+          <p class="text-[11px] text-indigo-200/80 truncate">100% Private &bull; Saved Locally</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <button onclick="exportJsonBackup()" title="Save Backup (.json)" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-indigo-900/70 hover:bg-indigo-800 text-xs font-medium text-indigo-50 border border-indigo-700/60 transition">
+          <i data-lucide="download" class="w-3.5 h-3.5"></i>
+          <span class="hidden sm:inline">Save File</span>
+        </button>
+        <label title="Load Backup (.json)" class="cursor-pointer inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-indigo-900/70 hover:bg-indigo-800 text-xs font-medium text-indigo-50 border border-indigo-700/60 transition">
+          <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+          <span class="hidden sm:inline">Load File</span>
+          <input type="file" accept=".json" onchange="importJsonBackup(event)" class="hidden" />
+        </label>
+        <button onclick="loadDemoColleges()" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 text-amber-200 text-xs font-semibold border border-amber-400/30 transition">
+          <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+          <span>Demo</span>
+        </button>
+        <button onclick="resetColleges()" title="Start Blank" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white text-xs font-medium transition">
+          <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+          <span class="hidden md:inline">Reset</span>
+        </button>
+        <button onclick="openInstallModal()" title="Install iOS / Android App" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-bold transition shadow-sm">
+          <i data-lucide="smartphone" class="w-3.5 h-3.5"></i>
+          <span class="hidden md:inline">App</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Step Navigation Bar -->
+    <div class="bg-[#2e296e] border-t border-indigo-900/60">
+      <div class="max-w-6xl mx-auto px-3 sm:px-6 py-2 flex items-center justify-between gap-2 overflow-x-auto no-scrollbar" id="step-tabs"></div>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-3 sm:px-6 py-5 space-y-5">
+    <section class="grid grid-cols-2 lg:grid-cols-4 gap-3" id="kpi-strip"></section>
+    <section id="step-content" class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-4 sm:p-6"></section>
+
+    <div class="hidden md:flex items-center justify-between pt-1">
+      <button onclick="prevStep()" id="desktop-prev-btn" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-sm font-semibold transition disabled:opacity-40">
+        <i data-lucide="arrow-left" class="w-4 h-4"></i>
+        <span>Previous</span>
+      </button>
+      <div class="flex items-center gap-3">
+        <button onclick="generateCollegePDF()" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-sm font-bold shadow-sm transition">
+          <i data-lucide="file-text" class="w-4 h-4"></i>
+          <span>Export Master Sheet PDF</span>
+        </button>
+        <button onclick="nextStep()" id="desktop-next-btn" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#1e1b4b] hover:bg-indigo-950 text-white text-sm font-semibold shadow-sm transition disabled:opacity-40">
+          <span>Next Step</span>
+          <i data-lucide="arrow-right" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </div>
+
+    <footer class="bg-slate-200/70 border border-slate-300/70 rounded-xl p-3.5 text-xs text-slate-600 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+      <div class="flex items-start gap-2">
+        <i data-lucide="shield-check" class="w-4 h-4 text-[#1e1b4b] shrink-0 mt-0.5"></i>
+        <p>
+          <strong class="text-slate-800">Disclaimer &amp; Local Privacy:</strong> GradTrack is an independent student college-application planner. Always verify official deadlines, test-optional policies, and financial aid dates directly on each university's admissions portal. All lists, essays, and aid notes stay 100% locally in your browser (<code class="text-[11px] bg-slate-300/60 px-1 rounded">localStorage</code>). Use <strong>Save File</strong> to back up your list.
+        </p>
+      </div>
+      <span class="text-[11px] text-slate-500 shrink-0 font-medium">GradTrack v1.0</span>
+    </footer>
+  </main>
+
+  <nav class="md:hidden fixed bottom-0 inset-x-0 bg-white/95 backdrop-blur border-t border-slate-200 px-3 pt-2.5 mobile-bottom-bar z-30 flex items-center justify-between gap-2 shadow-[0_-4px_12px_rgba(0,0,0,0.06)]">
+    <button onclick="prevStep()" id="mobile-prev-btn" class="flex-1 inline-flex items-center justify-center gap-1 py-2.5 px-3 rounded-xl border border-slate-300 text-slate-700 text-xs font-semibold disabled:opacity-40">
+      <i data-lucide="chevron-left" class="w-4 h-4"></i><span>Prev</span>
+    </button>
+    <div class="text-center px-1 shrink-0"><div class="text-[11px] font-bold text-slate-800" id="mobile-step-label">Step 1/4</div></div>
+    <button onclick="generateCollegePDF()" class="inline-flex items-center justify-center gap-1 py-2.5 px-3.5 rounded-xl bg-amber-600 text-white text-xs font-bold shadow-sm">
+      <i data-lucide="file-down" class="w-4 h-4"></i><span>PDF</span>
+    </button>
+    <button onclick="nextStep()" id="mobile-next-btn" class="flex-1 inline-flex items-center justify-center gap-1 py-2.5 px-3 rounded-xl bg-[#1e1b4b] text-white text-xs font-semibold disabled:opacity-40">
+      <span>Next</span><i data-lucide="chevron-right" class="w-4 h-4"></i>
+    </button>
+  </nav>
+
+  <div id="install-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-xl space-y-4">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <img id="modal-logo" src="data:image/jpeg;base64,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" alt="GradTrack" class="w-9 h-9 rounded-xl object-cover" />
+          <h3 class="font-bold text-base text-slate-900">Install GradTrack on Your Phone</h3>
+        </div>
+        <button onclick="closeInstallModal()" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <div class="space-y-3 text-sm text-slate-700">
+        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+          <div class="font-bold text-slate-900 mb-1 flex items-center gap-1.5"><i data-lucide="smartphone" class="w-4 h-4 text-[#1e1b4b]"></i> iPhone / iPad (Safari)</div>
+          <p class="text-xs text-slate-600">Open in <strong>Safari</strong>, tap <strong>Share</strong>, and tap <strong>Add to Home Screen</strong>.</p>
+        </div>
+        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+          <div class="font-bold text-slate-900 mb-1 flex items-center gap-1.5"><i data-lucide="tablet-smartphone" class="w-4 h-4 text-[#1e1b4b]"></i> Android (Chrome)</div>
+          <p class="text-xs text-slate-600">Open in <strong>Chrome</strong>, tap <strong>&#8942;</strong>, and tap <strong>Install app</strong>.</p>
+        </div>
+      </div>
+      <button onclick="closeInstallModal()" class="w-full py-2.5 rounded-xl bg-[#1e1b4b] text-white text-sm font-semibold">Got It</button>
+    </div>
+  </div>
+
+  <div id="toast" class="hidden fixed top-20 right-4 z-50 bg-slate-900 text-white text-xs font-medium px-4 py-2.5 rounded-xl shadow-lg flex items-center gap-2">
+    <i data-lucide="check-circle-2" class="w-4 h-4 text-amber-400"></i><span id="toast-msg">Saved</span>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'gradtrack_college_planner_v1';
+    const STEPS = [
+      { id: 0, label: 'Colleges & Deadlines', icon: 'graduation-cap' },
+      { id: 1, label: 'Essays & Recs', icon: 'file-edit' },
+      { id: 2, label: 'Financial Aid', icon: 'landmark' },
+      { id: 3, label: 'Master Sheet & PDF', icon: 'check-square' }
+    ];
+    const TIERS = ['Safety', 'Target', 'Reach'];
+    const PLANS = ['Early Action', 'Early Decision', 'Regular Decision', 'Rolling'];
+    const PORTALS = ['Common App', 'Coalition', 'UC Portal', 'Direct / Other'];
+    const STATUSES = ['Researching', 'In Progress', 'Submitted', 'Accepted', 'Waitlisted', 'Deferred'];
+    const ESSAY_STATES = ['Not Started', 'Drafting', 'Reviewing', 'Final'];
+
+    function defaultState() {
+      return {
+        currentStep: 0,
+        filterTier: 'all',
+        mainEssayStatus: 'Drafting',
+        aid: { fafsa: false, cssProfile: false, stateAid: false, notes: '' },
+        schools: []
+      };
+    }
+
+    function demoState() {
+      return {
+        currentStep: 0,
+        filterTier: 'all',
+        mainEssayStatus: 'Final',
+        aid: { fafsa: true, cssProfile: true, stateAid: false, notes: 'Verify PHEAA state grant deadline in May.' },
+        schools: [
+          { id: 'c1', name: 'University of Pittsburgh', tier: 'Safety', plan: 'Rolling', portal: 'Common App', deadline: '2026-12-15', fee: 55, status: 'Accepted', essayStatus: 'Final', recStatus: 'Submitted', meritNote: 'Honors College eligible' },
+          { id: 'c2', name: 'Penn State University', tier: 'Safety', plan: 'Early Action', portal: 'Common App', deadline: '2026-11-01', fee: 65, status: 'Submitted', essayStatus: 'Final', recStatus: 'Submitted', meritNote: 'Schreyer Honors essay done' },
+          { id: 'c3', name: 'Purdue University', tier: 'Target', plan: 'Early Action', portal: 'Common App', deadline: '2026-11-01', fee: 60, status: 'Submitted', essayStatus: 'Final', recStatus: 'Submitted', meritNote: 'First-Year Engineering' },
+          { id: 'c4', name: 'Georgia Tech', tier: 'Target', plan: 'Early Action', portal: 'Common App', deadline: '2026-11-02', fee: 75, status: 'In Progress', essayStatus: 'Reviewing', recStatus: 'Submitted', meritNote: 'OOS tuition check' },
+          { id: 'c5', name: 'Carnegie Mellon University', tier: 'Reach', plan: 'Regular Decision', portal: 'Common App', deadline: '2027-01-03', fee: 75, status: 'In Progress', essayStatus: 'Drafting', recStatus: 'Requested', meritNote: '3 short supplements' }
+        ]
+      };
+    }
+
+    let state = loadState();
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return defaultState();
+        const parsed = JSON.parse(raw);
+        return { ...defaultState(), ...parsed, aid: { ...defaultState().aid, ...(parsed.aid || {}) } };
+      } catch { return defaultState(); }
+    }
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
+      renderKPIs();
+    }
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      document.getElementById('toast-msg').textContent = msg;
+      t.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => t.classList.add('hidden'), 2400);
+    }
+
+    function daysUntil(dateStr) {
+      if (!dateStr) return null;
+      const today = new Date(); today.setHours(0, 0, 0, 0);
+      const target = new Date(dateStr + 'T00:00:00');
+      return Math.round((target - today) / (1000 * 60 * 60 * 24));
+    }
+
+    function renderStepTabs() {
+      document.getElementById('step-tabs').innerHTML = STEPS.map(s => `
+        <button onclick="goToStep(${s.id})" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition ${state.currentStep === s.id ? 'bg-amber-400 text-slate-950 shadow-sm' : 'text-indigo-100/80 hover:bg-indigo-900/70'}">
+          <i data-lucide="${s.icon}" class="w-3.5 h-3.5"></i><span>${s.id + 1}. ${s.label}</span>
+        </button>
+      `).join('');
+    }
+
+    function renderKPIs() {
+      const total = state.schools.length;
+      const submitted = state.schools.filter(s => ['Submitted', 'Accepted', 'Waitlisted', 'Deferred'].includes(s.status)).length;
+      const accepted = state.schools.filter(s => s.status === 'Accepted').length;
+      const totalFees = state.schools.reduce((a, s) => a + (parseFloat(s.fee) || 0), 0);
+
+      document.getElementById('kpi-strip').innerHTML = `
+        <div class="bg-white rounded-xl border border-slate-200/80 p-3.5 shadow-sm">
+          <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">College List</div>
+          <div class="mt-1 text-lg font-extrabold text-slate-900">${total} <span class="text-xs font-medium text-slate-500">schools</span></div>
+          <div class="text-[11px] text-slate-500 mt-1">${state.schools.filter(s=>s.tier==='Safety').length}S / ${state.schools.filter(s=>s.tier==='Target').length}T / ${state.schools.filter(s=>s.tier==='Reach').length}R</div>
+        </div>
+        <div class="bg-white rounded-xl border border-slate-200/80 p-3.5 shadow-sm">
+          <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Submitted</div>
+          <div class="mt-1 text-lg font-extrabold text-indigo-700">${submitted} <span class="text-xs font-medium text-slate-500">/ ${total}</span></div>
+          <div class="text-[11px] text-slate-500 mt-1">Main Essay: ${escapeHtml(state.mainEssayStatus)}</div>
+        </div>
+        <div class="bg-white rounded-xl border border-slate-200/80 p-3.5 shadow-sm">
+          <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Acceptances</div>
+          <div class="mt-1 text-lg font-extrabold text-emerald-700">${accepted}</div>
+          <div class="text-[11px] text-slate-500 mt-1">Offers received</div>
+        </div>
+        <div class="bg-white rounded-xl border border-slate-200/80 p-3.5 shadow-sm">
+          <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">App Fee Budget</div>
+          <div class="mt-1 text-lg font-extrabold text-slate-900">$${totalFees.toFixed(0)}</div>
+          <div class="text-[11px] text-slate-500 mt-1">FAFSA: ${state.aid.fafsa ? 'Done' : 'Pending'}</div>
+        </div>
+      `;
+    }
+
+    function renderStepContent() {
+      const el = document.getElementById('step-content');
+      if (state.currentStep === 0) el.innerHTML = renderSchoolsStep();
+      else if (state.currentStep === 1) el.innerHTML = renderEssaysStep();
+      else if (state.currentStep === 2) el.innerHTML = renderAidStep();
+      else el.innerHTML = renderMasterStep();
+
+      document.getElementById('mobile-step-label').textContent = `Step ${state.currentStep + 1}/4`;
+      document.getElementById('desktop-prev-btn').disabled = state.currentStep === 0;
+      document.getElementById('mobile-prev-btn').disabled = state.currentStep === 0;
+      document.getElementById('desktop-next-btn').disabled = state.currentStep === STEPS.length - 1;
+      document.getElementById('mobile-next-btn').disabled = state.currentStep === STEPS.length - 1;
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function renderSchoolsStep() {
+      const filtered = state.schools.filter(s => state.filterTier === 'all' || s.tier === state.filterTier)
+        .sort((a, b) => (a.deadline || '9999').localeCompare(b.deadline || '9999'));
+      return `
+        <div class="space-y-5">
+          <div>
+            <h2 class="text-lg font-bold text-slate-900">1. College List &amp; Application Deadlines</h2>
+            <p class="text-xs text-slate-500 mt-0.5">Balance Safety, Target, and Reach schools and track upcoming deadlines.</p>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 bg-slate-50 border border-slate-200 p-3.5 rounded-xl">
+            <input id="c-name" type="text" placeholder="University name" class="sm:col-span-3 px-3 py-2 rounded-lg border border-slate-300 bg-white text-sm outline-none" />
+            <select id="c-tier" class="sm:col-span-2 px-2.5 py-2 rounded-lg border border-slate-300 bg-white text-xs font-medium min-w-0 truncate">
+              ${TIERS.map(t => `<option value="${t}">${t}</option>`).join('')}
+            </select>
+            <select id="c-plan" class="sm:col-span-2 px-2.5 py-2 rounded-lg border border-slate-300 bg-white text-xs font-medium min-w-0 truncate">
+              ${PLANS.map(p => `<option value="${p}">${p}</option>`).join('')}
+            </select>
+            <input id="c-date" type="date" class="sm:col-span-2 px-2.5 py-2 rounded-lg border border-slate-300 bg-white text-xs outline-none" />
+            <input id="c-fee" type="number" min="0" placeholder="Fee $" class="sm:col-span-2 px-3 py-2 rounded-lg border border-slate-300 bg-white text-sm outline-none" />
+            <button onclick="addSchool()" class="sm:col-span-1 py-2 px-3 rounded-lg bg-[#1e1b4b] text-white text-xs font-bold">Add</button>
+          </div>
+
+          <div class="flex flex-wrap gap-1 bg-slate-100 p-1 rounded-xl self-start w-fit">
+            ${['all', ...TIERS].map(t => `
+              <button onclick="state.filterTier='${t}'; renderStepContent();" class="px-3 py-1 rounded-lg text-xs font-semibold transition ${state.filterTier === t ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600'}">${t === 'all' ? 'All' : t}</button>
+            `).join('')}
+          </div>
+
+          <div class="overflow-x-auto border border-slate-200 rounded-xl">
+            <table class="w-full text-left border-collapse text-xs sm:text-sm">
+              <thead>
+                <tr class="bg-slate-100 text-slate-700 border-b border-slate-200">
+                  <th class="py-2.5 px-3 font-bold">University</th>
+                  <th class="py-2.5 px-3 font-bold">Plan</th>
+                  <th class="py-2.5 px-3 font-bold">Deadline</th>
+                  <th class="py-2.5 px-3 font-bold">Status</th>
+                  <th class="py-2.5 px-2 w-10"></th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100">
+                ${filtered.length ? filtered.map(s => {
+                  const d = daysUntil(s.deadline);
+                  return `
+                    <tr class="hover:bg-slate-50">
+                      <td class="py-2.5 px-3">
+                        <div class="font-bold text-slate-900">${escapeHtml(s.name)}</div>
+                        <div class="text-[11px] text-slate-500">${escapeHtml(s.tier)} &bull; $${s.fee || 0} fee</div>
+                      </td>
+                      <td class="py-2.5 px-3 text-slate-700 whitespace-nowrap">${escapeHtml(s.plan)}</td>
+                      <td class="py-2.5 px-3 whitespace-nowrap">
+                        <div class="font-medium text-slate-800">${escapeHtml(s.deadline || '—')}</div>
+                        ${d !== null && !['Submitted','Accepted'].includes(s.status) ? `<div class="text-[11px] ${d <= 14 ? 'text-amber-600 font-bold' : 'text-slate-400'}">${d >= 0 ? `In ${d}d` : `${Math.abs(d)}d ago`}</div>` : ''}
+                      </td>
+                      <td class="py-2.5 px-3">
+                        <select onchange="updateSchool('${s.id}','status',this.value)" class="px-2 py-1 rounded-lg border border-slate-300 bg-white text-xs font-semibold min-w-0 truncate">
+                          ${STATUSES.map(st => `<option value="${st}" ${s.status === st ? 'selected' : ''}>${st}</option>`).join('')}
+                        </select>
+                      </td>
+                      <td class="py-2.5 px-2 text-right">
+                        <button onclick="removeSchool('${s.id}')" class="text-slate-400 hover:text-rose-600 p-1"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                      </td>
+                    </tr>
+                  `;
+                }).join('') : `<tr><td colspan="5" class="p-6 text-center text-xs text-slate-400">No colleges added yet. Add above or click Demo.</td></tr>`}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderEssaysStep() {
+      return `
+        <div class="space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h2 class="text-lg font-bold text-slate-900">2. Essays &amp; Teacher Recommendations</h2>
+              <p class="text-xs text-slate-500 mt-0.5">Track your Common App personal statement alongside each school's supplements and recs.</p>
+            </div>
+            <div class="flex items-center gap-2 bg-indigo-50 border border-indigo-200 px-3 py-2 rounded-xl text-xs">
+              <span class="font-bold text-indigo-950">Main Essay:</span>
+              <select onchange="state.mainEssayStatus=this.value; saveState();" class="px-2 py-1 rounded-lg border border-indigo-300 bg-white font-semibold min-w-0 truncate">
+                ${ESSAY_STATES.map(es => `<option value="${es}" ${state.mainEssayStatus === es ? 'selected' : ''}>${es}</option>`).join('')}
+              </select>
+            </div>
+          </div>
+
+          <div class="divide-y divide-slate-200 border border-slate-200 rounded-xl overflow-hidden">
+            ${state.schools.length ? state.schools.map(s => `
+              <div class="p-3.5 bg-white flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                  <div class="font-bold text-sm text-slate-900">${escapeHtml(s.name)}</div>
+                  <div class="text-xs text-slate-500">${escapeHtml(s.plan)} &bull; Due ${escapeHtml(s.deadline || 'TBD')}</div>
+                </div>
+                <div class="flex flex-wrap items-center gap-2 text-xs">
+                  <select onchange="updateSchool('${s.id}','essayStatus',this.value)" class="px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white font-medium min-w-0 truncate">
+                    ${ESSAY_STATES.map(es => `<option value="${es}" ${s.essayStatus === es ? 'selected' : ''}>Supp: ${es}</option>`).join('')}
+                  </select>
+                  <select onchange="updateSchool('${s.id}','recStatus',this.value)" class="px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white font-medium min-w-0 truncate">
+                    ${['Not Requested', 'Requested', 'Submitted'].map(rs => `<option value="${rs}" ${s.recStatus === rs ? 'selected' : ''}>Recs: ${rs}</option>`).join('')}
+                  </select>
+                </div>
+              </div>
+            `).join('') : `<div class="p-6 text-center text-xs text-slate-400">Add colleges in Step 1 first.</div>`}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderAidStep() {
+      const a = state.aid;
+      return `
+        <div class="space-y-5">
+          <div>
+            <h2 class="text-lg font-bold text-slate-900">3. Financial Aid, FAFSA &amp; Scholarships</h2>
+            <p class="text-xs text-slate-500 mt-0.5">Track federal/state aid filings and per-school merit scholarship notes.</p>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <label class="flex items-center gap-2.5 p-3.5 rounded-xl border border-slate-200 bg-slate-50 cursor-pointer text-sm font-semibold">
+              <input type="checkbox" ${a.fafsa ? 'checked' : ''} onchange="state.aid.fafsa=this.checked; saveState();" class="w-4 h-4 rounded text-indigo-700" />
+              <span>FAFSA Submitted</span>
+            </label>
+            <label class="flex items-center gap-2.5 p-3.5 rounded-xl border border-slate-200 bg-slate-50 cursor-pointer text-sm font-semibold">
+              <input type="checkbox" ${a.cssProfile ? 'checked' : ''} onchange="state.aid.cssProfile=this.checked; saveState();" class="w-4 h-4 rounded text-indigo-700" />
+              <span>CSS Profile Submitted</span>
+            </label>
+            <label class="flex items-center gap-2.5 p-3.5 rounded-xl border border-slate-200 bg-slate-50 cursor-pointer text-sm font-semibold">
+              <input type="checkbox" ${a.stateAid ? 'checked' : ''} onchange="state.aid.stateAid=this.checked; saveState();" class="w-4 h-4 rounded text-indigo-700" />
+              <span>State Grant Form Done</span>
+            </label>
+          </div>
+          <textarea rows="2" oninput="state.aid.notes=this.value; saveState();" placeholder="General financial aid or scholarship notes..." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm outline-none">${escapeHtml(a.notes)}</textarea>
+          <div class="space-y-2">
+            ${state.schools.map(s => `
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-3 rounded-xl border border-slate-200">
+                <span class="font-bold text-xs sm:text-sm text-slate-900 sm:w-56 truncate">${escapeHtml(s.name)}</span>
+                <input type="text" value="${escapeHtml(s.meritNote)}" oninput="updateSchool('${s.id}','meritNote',this.value)" placeholder="Merit scholarship / Honors / Net price note" class="flex-1 px-3 py-1.5 rounded-lg border border-slate-300 text-xs outline-none" />
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderMasterStep() {
+      return `
+        <div class="space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h2 class="text-lg font-bold text-slate-900">4. College Master Sheet &amp; PDF Export</h2>
+              <p class="text-xs text-slate-500 mt-0.5">Review your full application status and export a printable Master Sheet PDF for family or counselor meetings.</p>
+            </div>
+            <button onclick="generateCollegePDF()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold shadow-sm self-start">
+              <i data-lucide="file-down" class="w-4 h-4"></i><span>Download Master Sheet PDF</span>
+            </button>
+          </div>
+          <div class="overflow-x-auto border border-slate-200 rounded-xl">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="bg-slate-100 text-slate-700 border-b border-slate-200">
+                  <th class="py-2 px-3 font-bold">School</th>
+                  <th class="py-2 px-3 font-bold">Tier / Plan</th>
+                  <th class="py-2 px-3 font-bold">Deadline</th>
+                  <th class="py-2 px-3 font-bold">Supp / Recs</th>
+                  <th class="py-2 px-3 font-bold">Status</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100">
+                ${state.schools.map(s => `
+                  <tr>
+                    <td class="py-2 px-3 font-bold text-slate-900">${escapeHtml(s.name)}</td>
+                    <td class="py-2 px-3 text-slate-600">${escapeHtml(s.tier)} &bull; ${escapeHtml(s.plan)}</td>
+                    <td class="py-2 px-3 text-slate-700">${escapeHtml(s.deadline || '—')}</td>
+                    <td class="py-2 px-3 text-slate-600">${escapeHtml(s.essayStatus)} / ${escapeHtml(s.recStatus)}</td>
+                    <td class="py-2 px-3 font-bold text-indigo-800">${escapeHtml(s.status)}</td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    function addSchool() {
+      const name = (document.getElementById('c-name').value || '').trim();
+      const tier = document.getElementById('c-tier').value;
+      const plan = document.getElementById('c-plan').value;
+      const deadline = document.getElementById('c-date').value;
+      const fee = parseFloat(document.getElementById('c-fee').value) || 0;
+      if (!name) return showToast('Enter university name');
+      state.schools.push({ id: 'c_' + Date.now(), name, tier, plan, portal: 'Common App', deadline, fee, status: 'Researching', essayStatus: 'Not Started', recStatus: 'Not Requested', meritNote: '' });
+      saveState(); renderStepContent(); showToast('College added');
+    }
+    function updateSchool(id, key, val) {
+      const s = state.schools.find(x => x.id === id);
+      if (s) s[key] = val;
+      saveState();
+      if (key === 'status') renderStepContent();
+    }
+    function removeSchool(id) { state.schools = state.schools.filter(x => x.id !== id); saveState(); renderStepContent(); }
+    function goToStep(id) { state.currentStep = id; saveState(); renderAll(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+    function prevStep() { if (state.currentStep > 0) goToStep(state.currentStep - 1); }
+    function nextStep() { if (state.currentStep < STEPS.length - 1) goToStep(state.currentStep + 1); }
+    function loadDemoColleges() { state = demoState(); saveState(); renderAll(); showToast('Demo college list loaded'); }
+
+    let _resetArmed = false;
+    function resetColleges() {
+      if (!_resetArmed) { _resetArmed = true; showToast('Tap Reset again within 4s to clear'); setTimeout(() => { _resetArmed = false; }, 4000); return; }
+      _resetArmed = false; state = defaultState(); saveState(); renderAll(); showToast('Started blank list');
+    }
+
+    function exportJsonBackup() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob); const a = document.createElement('a');
+      a.href = url; a.download = 'gradtrack-college-list-backup.json'; a.click(); URL.revokeObjectURL(url);
+      showToast('Backup file saved');
+    }
+    function importJsonBackup(event) {
+      const file = event.target.files?.[0]; if (!file) return;
+      const reader = new FileReader();
+      reader.onload = e => {
+        try { state = { ...defaultState(), ...JSON.parse(e.target.result) }; saveState(); renderAll(); showToast('College list restored'); }
+        catch { showToast('Invalid GradTrack JSON backup'); }
+      };
+      reader.readAsText(file); event.target.value = '';
+    }
+    function openInstallModal() { document.getElementById('install-modal').classList.remove('hidden'); }
+    function closeInstallModal() { document.getElementById('install-modal').classList.add('hidden'); }
+    function escapeHtml(str) { return String(str || '').replace(/[&<>"']/g, s => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[s])); }
+
+    async function generateCollegePDF() {
+      try {
+        const { PDFDocument, StandardFonts, rgb } = PDFLib;
+        const pdfDoc = await PDFDocument.create();
+        const fontBold = await pdfDoc.embedFont(StandardFonts.HelveticaBold);
+        const fontReg = await pdfDoc.embedFont(StandardFonts.Helvetica);
+
+        let page = pdfDoc.addPage([612, 792]);
+        let y = 748; const left = 44; const right = 568;
+        const ensureSpace = (n) => { if (y - n < 48) { page = pdfDoc.addPage([612, 792]); y = 748; } };
+
+        page.drawRectangle({ x: 0, y: 734, width: 612, height: 58, color: rgb(0.12, 0.11, 0.29) });
+        page.drawText('GRADTRACK — COLLEGE APPLICATION MASTER SHEET', { x: left, y: 760, size: 14, font: fontBold, color: rgb(1, 1, 1) });
+        page.drawText(`Schools: ${state.schools.length}  |  Main Essay: ${state.mainEssayStatus}  |  FAFSA: ${state.aid.fafsa ? 'Done' : 'Pending'}`, { x: left, y: 742, size: 9.5, font: fontReg, color: rgb(0.98, 0.8, 0.35) });
+        y = 708;
+
+        state.schools.forEach(s => {
+          ensureSpace(32);
+          page.drawText(`${s.name} (${s.tier} • ${s.plan}) — ${s.status.toUpperCase()}`, { x: left, y, size: 9.5, font: fontBold });
+          y -= 13;
+          page.drawText(`Deadline: ${s.deadline || 'TBD'}  |  Supp: ${s.essayStatus}  |  Recs: ${s.recStatus}  |  Notes: ${(s.meritNote || '—').slice(0, 36)}`, { x: left + 8, y, size: 8.5, font: fontReg, color: rgb(0.3, 0.3, 0.3) });
+          y -= 16;
+        });
+
+        const pdfBytes = await pdfDoc.save();
+        const blob = new Blob([pdfBytes], { type: 'application/pdf' });
+        const fileName = 'gradtrack-college-master-sheet.pdf';
+        const file = new File([blob], fileName, { type: 'application/pdf' });
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          try { await navigator.share({ files: [file], title: 'GradTrack Master Sheet PDF' }); showToast('PDF shared'); return; } catch {}
+        }
+        const url = URL.createObjectURL(blob);
+        const win = window.open(url, '_blank');
+        if (!win) { const a = document.createElement('a'); a.href = url; a.download = fileName; a.click(); }
+        showToast('Master Sheet PDF ready');
+      } catch (err) { showToast('PDF error: ' + err.message); }
+    }
+
+    function renderAll() { renderStepTabs(); renderKPIs(); renderStepContent(); }
+    renderAll();
+  </script>
+</body>
+</html>
